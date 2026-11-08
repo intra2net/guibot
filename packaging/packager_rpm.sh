@@ -2,7 +2,7 @@
 set -e
 
 readonly distro="${DISTRO:-fedora}"
-readonly distro_version="${VERSION:-30}"
+readonly distro_version="${VERSION:-44}"
 readonly distro_root="${ROOT:-$HOME}"
 
 dnf -y update
