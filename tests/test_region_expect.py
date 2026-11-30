@@ -20,6 +20,7 @@ import unittest
 import time
 import shutil
 import subprocess
+from unittest.mock import patch
 from typing import Any
 
 import common_test
@@ -162,17 +163,15 @@ class RegionTest(unittest.TestCase):
     @unittest.skipIf(os.environ.get('DISABLE_OPENCV', "0") == "1",
                      "Disabled OpenCV")
     def test_find_error(self) -> None:
-        try:
-            self.region.find(Image('shape_blue_circle.png'), 0)
-            self.fail('exception was not thrown')
-        except FindError as e:
-            pass
+        with patch("guibot.region.ImageLogger") as imglog:
+            self.assertRaises(FindError, self.region.find_all, Image('shape_blue_circle.png'), 0)
+            imglog.return_value.dump_matched_images.assert_called()
+            imglog.return_value.dump_hotmap.assert_not_called()
 
-        try:
-            self.region.find_all(Image('shape_blue_circle.png'), 0)
-            self.fail('exception was not thrown')
-        except FindError as e:
-            pass
+        with patch("guibot.region.ImageLogger") as imglog:
+            self.assertRaises(FindError, self.region.find, Image('shape_blue_circle.png'), 0)
+            imglog.return_value.dump_matched_images.assert_called()
+            imglog.return_value.dump_hotmap.assert_not_called()
 
     @unittest.skipIf(os.environ.get('DISABLE_OPENCV', "0") == "1" or
                      os.environ.get('DISABLE_PYQT', "0") == "1",
