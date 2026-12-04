@@ -261,8 +261,7 @@ class RegionTest(unittest.TestCase):
     def test_drag_drop(self) -> None:
         self.show_application()
         self.region.drag_drop(self.textedit_control, self.textedit_quit_control)
-        # TODO: PyQt6 segfaults on drag/drop but thankfully this still needs the action to work
-        self.assertEqual(-11, self.wait_end(self.child_app))
+        self.assertEqual(0, self.wait_end(self.child_app))
         self.child_app = None
 
     @unittest.skipIf(os.environ.get('DISABLE_DRAG', "0") == "1", "Drag and drop disabled")
@@ -287,8 +286,7 @@ class RegionTest(unittest.TestCase):
         self.region.drag_from(self.textedit_control)
         self.region.drop_at(self.drop_control)
 
-        # TODO: PyQt6 segfaults on drag/drop but thankfully this still needs the action to work
-        self.assertEqual(-11, self.wait_end(self.child_app))
+        self.assertEqual(0, self.wait_end(self.child_app))
         self.child_app = None
 
     @unittest.skipIf(os.environ.get('DISABLE_PYQT', "0") == "1", "PyQt disabled")

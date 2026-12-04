@@ -47,7 +47,7 @@ class ControlsWithLayout(QtWidgets.QWidget):
         button_click = QtWidgets.QPushButton("close on click")
         button_click.setFixedSize(120, 30)
         button_click.setFont(QtGui.QFont(font_family, font_size))
-        button_click.clicked.connect(QtWidgets.QApplication.quit)
+        button_click.clicked.connect(self.request_close)
 
         line_edit = QtWidgets.QLineEdit()
         line_edit.setPlaceholderText('type quit')
@@ -59,7 +59,7 @@ class ControlsWithLayout(QtWidgets.QWidget):
         line_edit2.setPlaceholderText('type anything')
         line_edit2.setFixedSize(120, 30)
         line_edit2.setFont(QtGui.QFont(font_family, font_size))
-        line_edit2.editingFinished.connect(QtWidgets.QApplication.quit)
+        line_edit2.editingFinished.connect(self.request_close)
 
         text_edit = QtWidgets.QTextEdit('quit')
         text_edit.setFixedSize(120, 30)
@@ -74,7 +74,7 @@ class ControlsWithLayout(QtWidgets.QWidget):
         list_view.addItem('double click')
         list_view.setFixedSize(120, 130)
         list_view.setFont(QtGui.QFont(font_family, font_size))
-        list_view.itemDoubleClicked.connect(QtWidgets.QApplication.quit)
+        list_view.itemDoubleClicked.connect(self.request_close)
 
         right_click_view = QtWidgets.QListWidget()
         right_click_view.setFixedSize(120, 130)
@@ -85,7 +85,7 @@ class ControlsWithLayout(QtWidgets.QWidget):
         quit_action = QtGui.QAction("close", self)
         quit_action.setFont(QtGui.QFont(font_family, font_size))
         right_click_view.addAction(quit_action)
-        quit_action.triggered.connect(QtWidgets.QApplication.quit)
+        quit_action.triggered.connect(self.request_close)
 
         label1 = DragQuitLabel("drag to close", self)
         label1.setFixedSize(120, 30)
@@ -166,18 +166,21 @@ class ControlsWithLayout(QtWidgets.QWidget):
 
         QtWidgets.QApplication.setStyle(QtWidgets.QStyleFactory.create('cleanlooks'))
 
+    def request_close(self) -> None:
+        QtCore.QTimer.singleShot(0, self.close)
+
     def quit_on_type(self) -> None:
         sender = self.sender()
         if sender.text() == "quit":
-            self.close()
+            self.request_close()
 
     def mousePressEvent(self, e: QtGui.QMouseEvent) -> None:
         if e.button() == QtCore.Qt.MouseButton.MiddleButton:
-            self.close()
+            self.request_close()
 
     def keyPressEvent(self, e: QtGui.QKeyEvent) -> None:
         if e.key() == QtCore.Qt.Key.Key_Escape:
-            self.close()
+            self.request_close()
         elif e.key() == QtCore.Qt.Key.Key_Shift:
             if self.changing_image_counter == 3:
                 self.changing_image.setPixmap(QtGui.QPixmap(os.path.join(common_test.unittest_dir,
@@ -186,7 +189,10 @@ class ControlsWithLayout(QtWidgets.QWidget):
                 self.changing_image_counter += 1
 
     def closeEvent(self, e: QtGui.QCloseEvent) -> None:
-        self.close()
+        super().closeEvent(e)
+        if e.isAccepted():
+            # drag/drop can keep the event loop running after the window closes
+            QtCore.QTimer.singleShot(0, QtWidgets.QApplication.quit)
 
 
 class DragQuitLabel(QtWidgets.QLabel):
@@ -196,11 +202,7 @@ class DragQuitLabel(QtWidgets.QLabel):
         self.setAcceptDrops(True)
 
     def dragEnterEvent(self, e: QtGui.QDragEnterEvent) -> None:
-        self.parent().close()
-        # TODO: this only works on some platforms and not others despite
-        # identical version but likely due to different dependency versions
-        # self.parent().close()
-        QtWidgets.QApplication.quit()
+        self.parent().request_close()
 
 
 class DropQuitLabel(QtWidgets.QLabel):
@@ -216,7 +218,8 @@ class DropQuitLabel(QtWidgets.QLabel):
             e.ignore()
 
     def dropEvent(self, e: QtGui.QDropEvent) -> None:
-        self.parent().close()
+        e.acceptProposedAction()
+        self.parent().request_close()
 
 
 class MouseDownQuitLabel(QtWidgets.QLabel):
@@ -225,7 +228,7 @@ class MouseDownQuitLabel(QtWidgets.QLabel):
         super().__init__(title, parent)
 
     def mousePressEvent(self, e: QtGui.QMouseEvent) -> None:
-        self.parent().close()
+        self.parent().request_close()
 
 
 class MouseUpQuitLabel(QtWidgets.QLabel):
@@ -234,7 +237,7 @@ class MouseUpQuitLabel(QtWidgets.QLabel):
         super().__init__(title, parent)
 
     def mouseReleaseEvent(self, e: QtGui.QMouseEvent) -> None:
-        self.parent().close()
+        self.parent().request_close()
 
 
 class ImageQuitLabel(QtWidgets.QLabel):
@@ -243,7 +246,7 @@ class ImageQuitLabel(QtWidgets.QLabel):
         super().__init__(parent)
 
     def mousePressEvent(self, e: QtGui.QMouseEvent) -> None:
-        self.parent().close()
+        self.parent().request_close()
 
 
 class ImageChangeLabel(QtWidgets.QLabel):
