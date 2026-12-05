@@ -19,12 +19,15 @@ import platform
 import unittest
 import time
 import shutil
+import logging
 import subprocess
+from unittest.mock import patch
 from typing import Any
 
 import common_test
 from guibot.config import GlobalConfig, TemporaryConfig
 from guibot.fileresolver import FileResolver
+from guibot.imagelogger import ImageLogger
 from guibot.location import Location
 from guibot.region import Region
 from guibot.match import Match
@@ -162,17 +165,16 @@ class RegionTest(unittest.TestCase):
     @unittest.skipIf(os.environ.get('DISABLE_OPENCV', "0") == "1",
                      "Disabled OpenCV")
     def test_find_error(self) -> None:
-        try:
-            self.region.find(Image('shape_blue_circle.png'), 0)
-            self.fail('exception was not thrown')
-        except FindError as e:
-            pass
+        self.assertRaises(FindError, self.region.find, Image('shape_blue_circle.png'), 0)
+        self.assertRaises(FindError, self.region.find_all, Image('shape_blue_circle.png'), 0)
 
-        try:
-            self.region.find_all(Image('shape_blue_circle.png'), 0)
-            self.fail('exception was not thrown')
-        except FindError as e:
-            pass
+        with patch("guibot.region.ImageLogger") as imglog:
+            self.assertRaises(FindError, self.region.find_all, Image('shape_blue_circle.png'), 0)
+            imglog.return_value.dump_matched_images.assert_called_once_with(logging.ERROR)
+
+        with patch.object(ImageLogger, "dump_hotmap") as dump_hotmap:
+            self.assertRaises(FindError, self.region.find_all, Image('shape_blue_circle.png'), 0)
+            dump_hotmap.assert_called()
 
     @unittest.skipIf(os.environ.get('DISABLE_OPENCV', "0") == "1" or
                      os.environ.get('DISABLE_PYQT', "0") == "1",

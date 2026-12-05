@@ -14,6 +14,7 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with guibot.  If not, see <http://www.gnu.org/licenses/>.
 
+import logging
 import os
 import unittest
 from PIL.Image import Image
@@ -116,6 +117,16 @@ class ImageLoggerTest(unittest.TestCase):
                         os.path.join('imglog', 'imglog018-1needle-test_needle'))
                 self.imglog.haystack.save.assert_called_once_with(
                     os.path.join('imglog', 'imglog018-2haystack-test_haystack'))
+
+    def test_image_dumping_max_level(self) -> None:
+        """Check that matched images are dumped only up to the given maximum level."""
+        with patch("os.path.exists", side_effect=lambda _: False), \
+                patch.object(ImageLogger, "logging_level", logging.ERROR):
+            self.imglog.dump_matched_images()
+            self.imglog.needle.save.assert_not_called()
+            self.imglog.dump_matched_images(logging.ERROR)
+            self.imglog.needle.save.assert_called_once()
+            self.imglog.haystack.save.assert_called_once()
 
     def test_hotmap_dumping(self) -> None:
         """Check that hotmaps are dumped correctly."""
