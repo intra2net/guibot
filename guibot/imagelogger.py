@@ -25,6 +25,7 @@ INTERFACE
 
 """
 
+import logging
 import os
 import shutil
 import PIL.Image
@@ -143,7 +144,7 @@ class ImageLogger(object):
             x, y = loc
             cv2.circle(canvas, (int(x), int(y)), radius, (r, g, b))
 
-    def dump_matched_images(self) -> None:
+    def dump_matched_images(self, max_level: int = logging.WARNING) -> None:
         """
         Write file with the current needle and haystack.
 
@@ -152,7 +153,7 @@ class ImageLogger(object):
         """
         from .target import Chain
 
-        if ImageLogger.logging_level > 30:
+        if ImageLogger.logging_level > max_level:
             return
         if not os.path.exists(ImageLogger.logging_destination):
             os.mkdir(ImageLogger.logging_destination)
@@ -176,14 +177,19 @@ class ImageLogger(object):
         haystack_path = os.path.join(ImageLogger.logging_destination, haystack_name)
         self.haystack.save(haystack_path)
 
-    def dump_hotmap(self, name: str, hotmap: PIL.Image.Image | numpy.ndarray) -> None:
+    def dump_hotmap(
+        self,
+        name: str,
+        hotmap: PIL.Image.Image | numpy.ndarray,
+        max_level: int = logging.WARNING,
+    ) -> None:
         """
         Write a file the given hotmap.
 
         :param name: filename to use for the image
         :param hotmap: image (with matching results) to write
         """
-        if ImageLogger.logging_level > 30:
+        if ImageLogger.logging_level > max_level:
             return
         if not os.path.exists(ImageLogger.logging_destination):
             os.mkdir(ImageLogger.logging_destination)
