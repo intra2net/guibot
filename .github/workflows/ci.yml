@@ -18,10 +18,8 @@ jobs:
         python-version: [3.11, 3.12, 3.13, 3.14]
         install_variant: ["pip"]
         include:
-          - python-version: 3.12
-            install_variant: "rpm.fedora.40"
-          - python-version: 3.12
-            install_variant: "deb.ubuntu.noble"
+          - install_variant: "rpm.fedora.44"
+          - install_variant: "deb.ubuntu.noble"
       fail-fast: false
 
     steps:
