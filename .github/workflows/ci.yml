@@ -161,8 +161,6 @@ jobs:
         env:
           # tesseract doesn't have original installers for Windows
           DISABLE_OCR: 1
-          # drag/drop and in particular drop has problems with AutoPy on Windows
-          DISABLE_DRAG: 1
           # requires X server and thus only available on Linux
           DISABLE_XDOTOOL: 1
           # requires VNC server and thus only available on Linux
