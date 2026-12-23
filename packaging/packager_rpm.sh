@@ -35,7 +35,7 @@ fi
 dnf -y install python3-typing-extensions
 # TODO: vncdotool's Twisted has runaway dependency for this Fedora version
 pip3 install Twisted==26.4.0
-pip3 install vncdotool==0.12.0
+pip3 install vncdotool==2.0.0
 dnf -y install xdotool xwd ImageMagick
 # NOTE: No need for installing tkinter here because it's a dependency from torch (it is installed with it)
 dnf -y install gnome-screenshot
