@@ -14,7 +14,7 @@ torch==2.2.0; python_version < '3.12' and 'generic' not in platform_release and 
 torch==2.13.0; python_version >= '3.12' and 'generic' not in platform_release and platform_python_implementation != "PyPy"
 torchvision==0.17.0; python_version < '3.12' and 'generic' not in platform_release and platform_python_implementation != "PyPy"
 torchvision==0.28.0; python_version >= '3.12' and 'generic' not in platform_release and platform_python_implementation != "PyPy"
-vncdotool==0.12.0; sys_platform != 'win32' and platform_python_implementation != "PyPy"
+vncdotool==2.0.0; sys_platform != 'win32' and platform_python_implementation != "PyPy"
 pyautogui==0.9.54; platform_python_implementation != "PyPy"
 
 # optional proxy guibot interface deps
