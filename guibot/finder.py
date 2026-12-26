@@ -3331,7 +3331,7 @@ class TextFinder(ContourFinder):
 
         # produce a final set of nonintersecting text regions
         final_regions = []
-        region_queue = [[region, True] for region in text_regions]
+        region_queue: list[list[Any]] = [[region, True] for region in text_regions]
         while True:
             # nothing to do for just one region
             if len(region_queue) < 2:
